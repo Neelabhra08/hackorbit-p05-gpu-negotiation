@@ -4,7 +4,7 @@ const SHORT = { Atlas: 1, Boreal: 2, Cobalt: 0 };
 const GROUPS = ["Atlas", "Boreal", "Cobalt"];
 
 function options(consecutive) {
-  const atlas = [{ s: [2], r: "lim" }, { s: [3], r: "lim" }, { s: [2, 3], r: "full" }, { s: [], r: "none" }];
+  const atlas = [{ s: [], r: "lim" }, { s: [2], r: "full" }, { s: [3], r: "lim" }, { s: [2, 3], r: "full" }];
   const pairs = consecutive ? [[2, 3]] : [[2, 3], [2, 5], [3, 5]];
   const boreal = pairs.map(p => ({ s: p, r: "full" })).concat([
     { s: [2], r: "lim" }, { s: [3], r: "lim" }, { s: [5], r: "lim" }, { s: [], r: "none" }
@@ -41,8 +41,8 @@ function render(consecutive) {
   html += "<div class=\"verdict good\">Score (coverage, fulls, tie-break) = (" + best.covered + ", " +
     best.fulls + ", " + best.tie + ")</div>";
   const note = consecutive
-    ? "After the corruption: Boreal-full needs consecutive slots -> only {2,3}, which starves Atlas (coverage 2 < 3). Coverage is lexicographically first, so the optimum flips to ATLAS full {2,3}. Negotiated == omniscient benchmark."
-    : "Before the corruption: three ways to reach (3 covered, 1 full); the shortfall tie-break (Boreal 2 > Atlas 1 > Cobalt 0) gives Boreal the full run.";
+    ? "After the corruption: Boreal-full needs consecutive slots -> only {2,3}, the slot Atlas wanted. Atlas keeps its limited result from slot 1, Cobalt takes {5,6}: still two full runs, tie-break 2. Negotiated == omniscient benchmark. Slots shown are newly granted ones."
+    : "Before the corruption: Atlas already ran slot 1, so slot 2 completes its full run; Boreal splits its full run across 3 and 5; Cobalt gets a limited result. Two full runs, tie-break 3. Slots shown are newly granted ones.";
   document.getElementById("demo-output").innerHTML = html + "<p class=\"muted\">" + note + "</p>";
   document.querySelectorAll("#interactive button").forEach(b => b.classList.remove("active"));
 }

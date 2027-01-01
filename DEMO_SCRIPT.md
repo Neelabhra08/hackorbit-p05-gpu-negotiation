@@ -3,17 +3,17 @@
 Team Loopy · Track: Multi-Agent Systems / Negotiation and Fairness
 
 ## 0:00-0:20: Hook
-Say: "Three agents share one GPU across six slots with private constraints. Slot 4 goes offline, then Boreal's checkpoint corrupts mid-negotiation. Renegotiate fairly without exposing private notes. Our system's verified answer: Boreal full before the twist, Atlas full {2,3} after it: matching the omniscient benchmark exactly."
+Say: "Three agents share one GPU across six slots with private constraints. Slot 4 goes offline, then Boreal's checkpoint corrupts mid-negotiation. Renegotiate fairly without exposing private notes. Our system's verified answer: rule-derived options and a coordinator that wins with accept/reject bits only: matching the omniscient benchmark before and after the twist."
 
 ## 0:20-1:00: Run the solution
 On screen, in the repo root:
 ```
 python -m p05_gpu
 ```
-Point at these lines while they scroll: `Boreal gets the FULL run`, `ATLAS full {2,3}`, `match: True`
+Point at these lines while they scroll: `ATLAS and BOREAL both get FULL runs`, `BOREAL and COBALT get FULL runs`, `match: True`
 
 ## 1:00-1:40: The failure mode that matters
-Say: "The twist: Boreal withdraws its promise and publishes only its new feasible sets: the corrupt-checkpoint reason stays private: and the deterministic mechanism re-solves without rhetoric buying slots."
+Say: "The twist: Boreal updates its private rule and publishes nothing. The coordinator re-proposes; agents send only accept/reject bits, so the corrupt-checkpoint reason and every option list stay private."
 Show the relevant section of the report output.
 
 ## 1:40-2:20: Proof, not claims

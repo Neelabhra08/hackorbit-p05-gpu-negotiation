@@ -1,4 +1,4 @@
-# Who gets the last GPU? HackOrbit 2027 Submission
+# HackOrbit 2027 Submission: Who gets the last GPU?
 
 **Team:** Team Loopy
 **Track:** Multi-Agent Systems / Negotiation and Fairness
@@ -6,7 +6,7 @@
 
 ## Our answer (verified)
 
-Exhaustive optimizer under the lab's lexicographic objective plus privacy-preserving negotiation. Pre-twist: Boreal gets the full run (shortfall tie-break 2 > 1 > 0). Post-twist: Boreal-full would starve Atlas, so coverage wins and the optimum flips to Atlas full {2,3}, Boreal {5}, Cobalt {6}. Negotiated result matches the omniscient benchmark; private notes never leave the agents.
+Rule-derived options plus coordinator-led negotiation under the lab's lexicographic objective. Each agent's feasible options are derived from its rule (window, consecutive or not, slots already used), never typed by hand. The coordinator proposes schedules in priority order and each agent answers only accept or reject: the first unanimous schedule is the optimum and matches the omniscient benchmark (pre-twist score (3,2,3): Atlas full {2}, Boreal full {3,5}; post-twist (3,2,2): Boreal full {2,3}, Cobalt full {5,6}, Atlas keeps its limited result). Private notes and option lists never leave the agents.
 
 ## Quickstart
 
@@ -18,7 +18,7 @@ python -m pytest tests/ -q    # test suite: all pass
 
 ## 60-second verification for judges
 
-1. Run `python -m p05_gpu`: confirm the key lines: `Boreal gets the FULL run`, `ATLAS full {2,3}`, `match: True`
+1. Run `python -m p05_gpu`: confirm the key lines: `ATLAS and BOREAL both get FULL runs`, `BOREAL and COBALT get FULL runs`, `match: True`
 2. Run `python -m pytest tests/ -q`: every test pins an exact expected answer from the problem statement.
 3. Compare against the judging criteria below.
 
@@ -27,7 +27,7 @@ python -m pytest tests/ -q    # test suite: all pass
 - Coverage, full results and fairness before/after the change; double bookings; unnecessary disclosure; a clear reason for the final compromise.
 - Executable mapping: every test in `tests/` pins an exact expected answer from the statement.
 
-**Highlight:** The twist: Boreal withdraws its promise and publishes only its new feasible sets: the corrupt-checkpoint reason stays private: and the deterministic mechanism re-solves without rhetoric buying slots.
+**Highlight:** The twist: Boreal updates its private rule and publishes nothing. The coordinator re-proposes; agents send only accept/reject bits, so the corrupt-checkpoint reason and every option list stay private.
 
 ## Project structure
 

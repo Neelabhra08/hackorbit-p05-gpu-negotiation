@@ -20,6 +20,12 @@ class Schedule:
     score: Score
 
 
+def score(allocations: dict[str, Option]) -> Score:
+    covered = sum(1 for option in allocations.values() if option.result != "none")
+    full_groups = [g for g, option in allocations.items() if option.result == "full"]
+    return Score(covered, len(full_groups), sum(SHORTFALLS[g] for g in full_groups))
+
+
 def search(opts: dict[str, list[Option]]) -> list[Schedule]:
     scored: list[Schedule] = []
     for atlas in opts["Atlas"]:
@@ -29,10 +35,7 @@ def search(opts: dict[str, list[Option]]) -> list[Schedule]:
                 used = [slot for option in allocations.values() for slot in option.slots]
                 if len(used) != len(set(used)) or any(slot not in SLOTS for slot in used):
                     continue
-                covered = sum(1 for option in allocations.values() if option.result != "none")
-                full_groups = [g for g, option in allocations.items() if option.result == "full"]
-                score = Score(covered, len(full_groups), sum(SHORTFALLS[g] for g in full_groups))
-                scored.append(Schedule(allocations, score))
+                scored.append(Schedule(allocations, score(allocations)))
     scored.sort(key=lambda schedule: schedule.score.key(), reverse=True)
     return scored
 
