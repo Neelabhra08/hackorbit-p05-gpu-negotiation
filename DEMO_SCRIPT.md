@@ -23,5 +23,5 @@ python -m pytest tests/ -q
 Say: "Every test pins an exact expected answer from the problem statement: all pass. The tests map one-to-one to the judging criteria: Coverage, full results and fairness before/after the change; double bookings; unnecessary disclosure; a clear reason for the final compromise."
 
 ## 2:20-2:40: Close
-Show the README's 60-second verification section and the live demo URL.
-Say: "Reproduce everything with two commands; links in the README."
+Show the README's Run and verify section and the required links.
+Say: "Reproduce the report and tests with the commands in the README."
