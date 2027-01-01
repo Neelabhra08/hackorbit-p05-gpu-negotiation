@@ -29,4 +29,4 @@ Every test pins an exact expected answer from the statement.
 
 - **Repository:** https://github.com/Neelabhra08/hackorbit-p05-gpu-negotiation
 - **Live project:** https://neelabhra08.github.io/hackorbit-p05-gpu-negotiation/
-- **Demo video:** _(add YouTube link after recording: see DEMO_SCRIPT.md)_
+- **Demo video:** https://drive.google.com/file/d/1Zbj_zu1XkWuHhAZF0MkwwDallZtAl5TW/view
