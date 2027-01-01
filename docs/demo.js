@@ -1,4 +1,4 @@
-/* Interactive GPU scheduler — JS port of hackorbit/p05_gpu/optimizer.py */
+/* Interactive GPU scheduler: JS port of hackorbit/p05_gpu/optimizer.py */
 const SLOTS = [2, 3, 5, 6];
 const SHORT = { Atlas: 1, Boreal: 2, Cobalt: 0 };
 const GROUPS = ["Atlas", "Boreal", "Cobalt"];
@@ -35,7 +35,7 @@ function render(consecutive) {
   for (const g of GROUPS) {
     const o = best.alloc[g];
     html += "<tr><td><b>" + g + "</b></td><td>" + o.r + "</td><td>" +
-      (o.s.length ? o.s.join(", ") : "—") + "</td><td>" + SHORT[g] + "</td></tr>";
+      (o.s.length ? o.s.join(", ") : ": ") + "</td><td>" + SHORT[g] + "</td></tr>";
   }
   html += "</table>";
   html += "<div class=\"verdict good\">Score (coverage, fulls, tie-break) = (" + best.covered + ", " +
