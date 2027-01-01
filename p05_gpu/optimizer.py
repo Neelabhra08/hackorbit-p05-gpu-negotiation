@@ -1,7 +1,8 @@
 """Exhaustive optimizer under the lab's lexicographic objective."""
 from dataclasses import dataclass
 
-from .model import SHORTFALLS, SLOTS, Option, options
+from .model import SHORTFALLS, Option, options
+from .public import public_error
 
 
 @dataclass(frozen=True)
@@ -32,8 +33,7 @@ def search(opts: dict[str, list[Option]]) -> list[Schedule]:
         for boreal in opts["Boreal"]:
             for cobalt in opts["Cobalt"]:
                 allocations = {"Atlas": atlas, "Boreal": boreal, "Cobalt": cobalt}
-                used = [slot for option in allocations.values() for slot in option.slots]
-                if len(used) != len(set(used)) or any(slot not in SLOTS for slot in used):
+                if public_error(allocations) is not None:
                     continue
                 scored.append(Schedule(allocations, score(allocations)))
     scored.sort(key=lambda schedule: schedule.score.key(), reverse=True)

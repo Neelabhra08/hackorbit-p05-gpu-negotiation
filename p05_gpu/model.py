@@ -18,7 +18,7 @@ class Option:
 
 @dataclass(frozen=True)
 class GroupRule:
-    """Public rule of a group; options are derived from it, never typed by hand."""
+    """Private rule of a group; options are derived locally, never typed by hand."""
 
     window: tuple[int, int]
     full_mode: str  # "consecutive" | "any_two"
@@ -30,7 +30,11 @@ class GroupRule:
 def rules(boreal_consecutive: bool) -> dict[str, GroupRule]:
     return {
         "Atlas": GroupRule((1, 3), "consecutive", used=(1,), holds_limited=True),
-        "Boreal": GroupRule((2, 5), "consecutive" if boreal_consecutive else "any_two", offline=(4,)),
+        "Boreal": GroupRule(
+            (2, 5),
+            "consecutive" if boreal_consecutive else "any_two",
+            offline=(4,),
+        ),
         "Cobalt": GroupRule((4, 6), "consecutive", offline=(4,)),
     }
 

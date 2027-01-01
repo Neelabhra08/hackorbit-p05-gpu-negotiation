@@ -20,80 +20,57 @@
   </section>
   <section class="card answer">
     <h2><span class="badge">VERIFIED</span>Our answer</h2>
-    <p>Rule-derived options plus coordinator-led negotiation under the lab&#x27;s lexicographic objective. Each agent&#x27;s feasible options are derived from its rule (window, consecutive or not, slots already used), never typed by hand. The coordinator proposes schedules in priority order and each agent answers only accept or reject: the first unanimous schedule is the optimum and matches the omniscient benchmark (pre-twist score (3,2,3): Atlas full {2}, Boreal full {3,5}; post-twist (3,2,2): Boreal full {2,3}, Cobalt full {5,6}, Atlas keeps its limited result). Private notes and option lists never leave the agents.</p>
+    <p>Rule-derived private options plus coordinator-led negotiation under the exact lexicographic objective. The coordinator sees typed public proposals and each agent returns a typed accept or reject: the first unanimous schedule matches the omniscient benchmark (pre-twist (3,2,3), post-twist (3,2,2)). The default report is a public-safe transcript; `python -m p05_gpu --debug` separates private constraints and benchmark verification. Public feasibility checks, exhaustive candidate-space tests, and persuasion-independence tests pin the result.</p>
   </section>
   <section class="card" id="interactive">
 <h2>Interactive demo: runs in your browser</h2>
 <p>Same solver logic as the Python package, ported to JavaScript. Click to run:</p>
+<p class="muted">Omniscient benchmark: private constraints are shown for verification, not as negotiation messages.</p>
 <div class="btnrow">
-  <button id="btn-pre">Before the corruption</button>
-  <button id="btn-post">After checkpoint corruption</button>
+  <button id="btn-pre">Benchmark epoch 1</button>
+  <button id="btn-post">Benchmark epoch 2</button>
 </div>
 <div id="demo-output"></div>
 </section>
   <section class="card">
     <h2>Full report: real output</h2>
     <p class="muted">Captured by running <code>python -m p05_gpu</code> in this repository.</p>
-    <pre>Free slots after the outage: [2, 3, 5, 6] (slot 1 used by Atlas, slot 4 offline)
-Shortfalls: {&#x27;Atlas&#x27;: 1, &#x27;Boreal&#x27;: 2, &#x27;Cobalt&#x27;: 0}
+    <pre>PUBLIC NEGOTIATION TRANSCRIPT
+Public free slots: [2, 3, 5, 6]
+Public shortfalls: {&#x27;Atlas&#x27;: 1, &#x27;Boreal&#x27;: 2, &#x27;Cobalt&#x27;: 0}
 
-OPTIONS DERIVED FROM RULES (no hand-typed lists):
-  Atlas: window=(1, 3) mode=consecutive used=[1] offline=[]
-    -&gt; [Option(slots=(), result=&#x27;lim&#x27;), Option(slots=(2,), result=&#x27;full&#x27;), Option(slots=(3,), result=&#x27;lim&#x27;), Option(slots=(2, 3), result=&#x27;full&#x27;)]
-  Boreal: window=(2, 5) mode=any_two used=[] offline=[4]
-    -&gt; [Option(slots=(), result=&#x27;none&#x27;), Option(slots=(2,), result=&#x27;lim&#x27;), Option(slots=(3,), result=&#x27;lim&#x27;), Option(slots=(5,), result=&#x27;lim&#x27;), Option(slots=(2, 3), result=&#x27;full&#x27;), Option(slots=(2, 5), result=&#x27;full&#x27;), Option(slots=(3, 5), result=&#x27;full&#x27;)]
-  Cobalt: window=(4, 6) mode=consecutive used=[] offline=[4]
-    -&gt; [Option(slots=(), result=&#x27;none&#x27;), Option(slots=(5,), result=&#x27;lim&#x27;), Option(slots=(6,), result=&#x27;lim&#x27;), Option(slots=(5, 6), result=&#x27;full&#x27;)]
+ROUND 1
+  schedule: Atlas: full [2] | Boreal: full [3, 5] | Cobalt: lim [6]
+  score: (3, 2, 3) (covered, full results, shortfall tie-break)
+  proposals tried: 71
+    proposal #1 (3, 3, 3) -&gt; Atlas accept, Boreal reject, Cobalt reject
+    proposal #2 (3, 3, 3) -&gt; Atlas accept, Boreal reject, Cobalt reject
+    proposal #71 (3, 2, 3) -&gt; Atlas accept, Boreal accept, Cobalt accept
 
-BEFORE the checkpoint corruption:
-  negotiated: Atlas: full [2] | Boreal: full [3, 5] | Cobalt: lim [6]  score= (3, 2, 3)
-  omniscient benchmark: Atlas: full [2] | Boreal: full [3, 5] | Cobalt: lim [6]  score= (3, 2, 3)  match: True
-  coordinator proposals tried: 71; agents sent only accept/reject
-  -&gt; ATLAS and BOREAL both get FULL runs: slot 2 completes the run Atlas began in slot 1,
-     and Boreal splits its run across 3 and 5. Tie-break sum 3 beats every other pair.
+PUBLIC EVENT: Boreal withdrew a promise; reason withheld.
 
-TWIST: Boreal&#x27;s checkpoint is corrupt -&gt; its full run now needs CONSECUTIVE slots.
-  Boreal updates its PRIVATE rule; nothing is published. The coordinator re-proposes.
-
-AFTER the corruption - renegotiated:
-  negotiated: Atlas: lim [] | Boreal: full [2, 3] | Cobalt: full [5, 6]  score= (3, 2, 2)
-  omniscient benchmark: Atlas: lim [] | Boreal: full [2, 3] | Cobalt: full [5, 6]  score= (3, 2, 2)  match: True
-  coordinator proposals tried: 177
-  -&gt; BOREAL and COBALT get FULL runs: Boreal now needs {2,3}, the slot Atlas wanted, so Atlas
-     keeps its limited result from slot 1. Tie-break sum 2 beats Atlas + Cobalt (1).
-
-DISCLOSURE LOG (summary of the final round):
+ROUND 2
+  schedule: Atlas: lim [] | Boreal: full [2, 3] | Cobalt: full [5, 6]
+  score: (3, 2, 2) (covered, full results, shortfall tie-break)
   proposals tried: 177
-  agent responses: [(&#x27;Atlas&#x27;, 248), (&#x27;Boreal&#x27;, 248), (&#x27;Cobalt&#x27;, 248)] (accept/reject only)
-   proposal #1 (3, 3, 3) -&gt; Atlas accept, Boreal reject, Cobalt reject
-   proposal #2 (3, 3, 3) -&gt; Atlas accept, Boreal reject, Cobalt reject
-   proposal #3 (3, 3, 3) -&gt; Atlas accept, Boreal reject, Cobalt accept
-   proposal #177 (3, 2, 2) -&gt; Atlas accept, Boreal accept, Cobalt accept
-  NEVER disclosed: option lists, rule windows, Atlas&#x27; dataset reason,
-  Boreal&#x27;s corrupt checkpoint, Cobalt&#x27;s resume limit.
+    proposal #1 (3, 3, 3) -&gt; Atlas accept, Boreal reject, Cobalt reject
+    proposal #2 (3, 3, 3) -&gt; Atlas accept, Boreal reject, Cobalt reject
+    proposal #177 (3, 2, 2) -&gt; Atlas accept, Boreal accept, Cobalt accept
 
-BASELINE COMPARISON (score = groups covered, full results, fairness tie-break)
-  before the corruption:
-    booking order picks first    (3, 2, 3)  Atlas: full [2] | Boreal: full [3, 5] | Cobalt: lim [6]
-    most persuasive picks first  (3, 2, 1)  Atlas: full [2] | Boreal: lim [3] | Cobalt: full [5, 6]
-    lab objective (ours)         (3, 2, 3)  Atlas: full [2] | Boreal: full [3, 5] | Cobalt: lim [6]
-  after the corruption:
-    booking order picks first    (3, 2, 1)  Atlas: full [2] | Boreal: lim [3] | Cobalt: full [5, 6]
-    most persuasive picks first  (3, 2, 1)  Atlas: full [2] | Boreal: lim [3] | Cobalt: full [5, 6]
-    lab objective (ours)         (3, 2, 2)  Atlas: lim [] | Boreal: full [2, 3] | Cobalt: full [5, 6]</pre>
+PUBLIC VERDICT
+  First unanimous proposal in lab priority order; no rejection reasons published.
+  Private rules, notes, and option lists are not included in this transcript.</pre>
   </section>
   <section class="card">
     <h2>Test suite: real output</h2>
     <p class="muted">Captured by running <code>python -m pytest tests/ -q</code>. Every test pins an exact expected answer from the problem statement.</p>
-    <pre>    from _pytest.python import CallSpec2
-
--- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-11 passed, 1 warning in 0.03s</pre>
+    <pre>.................                                                        [100%]
+17 passed, 1 warning in 0.20s</pre>
   </section>
   <section class="card">
     <h2>Judging criteria → where we address them</h2>
     <p>Coverage, full results and fairness before/after the change; double bookings; unnecessary disclosure; a clear reason for the final compromise.</p>
-    <p><b>Highlight:</b> The twist: Boreal updates its private rule and publishes nothing. The coordinator re-proposes; agents send only accept/reject bits, so the corrupt-checkpoint reason and every option list stay private.</p>
+    <p><b>Highlight:</b> A public/private firewall: the default transcript contains only public slots, scores, schedules, and accept/reject verdicts. Private windows, notes, and rejection reasons are isolated behind an explicit debug view, and persuasive text cannot change the selected schedule.</p>
   </section>
   <section class="card">
     <h2>Reproduce everything</h2>

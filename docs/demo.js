@@ -41,8 +41,8 @@ function render(consecutive) {
   html += "<div class=\"verdict good\">Score (coverage, fulls, tie-break) = (" + best.covered + ", " +
     best.fulls + ", " + best.tie + ")</div>";
   const note = consecutive
-    ? "After the corruption: Boreal-full needs consecutive slots -> only {2,3}, the slot Atlas wanted. Atlas keeps its limited result from slot 1, Cobalt takes {5,6}: still two full runs, tie-break 2. Negotiated == omniscient benchmark. Slots shown are newly granted ones."
-    : "Before the corruption: Atlas already ran slot 1, so slot 2 completes its full run; Boreal splits its full run across 3 and 5; Cobalt gets a limited result. Two full runs, tie-break 3. Slots shown are newly granted ones.";
+    ? "Benchmark epoch 2: Boreal-full needs consecutive slots -> only {2,3}, the slot Atlas wanted. Atlas keeps its limited result from slot 1, Cobalt takes {5,6}: still two full runs, tie-break 2. The Python coordinator must match this exact benchmark. Slots shown are newly granted ones."
+    : "Benchmark epoch 1: Atlas already ran slot 1, so slot 2 completes its full run; Boreal splits its full run across 3 and 5; Cobalt gets a limited result. Two full runs, tie-break 3. The Python coordinator must match this exact benchmark. Slots shown are newly granted ones.";
   document.getElementById("demo-output").innerHTML = html + "<p class=\"muted\">" + note + "</p>";
   document.querySelectorAll("#interactive button").forEach(b => b.classList.remove("active"));
 }

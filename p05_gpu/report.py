@@ -1,6 +1,6 @@
-"""Pre/post-twist negotiation report for problem 05."""
+"""Public negotiation transcript and baseline comparisons."""
 from .baseline import greedy
-from .model import BOOKING_ORDER, PERSUASION_ORDER, SHORTFALLS, SLOTS, derive_options, options, rules
+from .model import BOOKING_ORDER, PERSUASION_ORDER, SHORTFALLS, SLOTS, options, rules
 from .negotiation import Agent, Coordinator
 from .optimizer import Schedule, solve
 
@@ -12,17 +12,29 @@ PRIVATE_NOTES = {
 
 
 def fmt_schedule(schedule: Schedule) -> str:
-    return " | ".join(f"{group}: {option.result} {list(option.slots)}" for group, option in schedule.allocations.items())
+    return " | ".join(
+        f"{group}: {option.result} {list(option.slots)}"
+        for group, option in schedule.allocations.items()
+    )
 
 
 def build_agents(boreal_consecutive: bool) -> list[Agent]:
-    return [Agent(name, PRIVATE_NOTES[name], rule) for name, rule in rules(boreal_consecutive).items()]
+    return [
+        Agent(name, PRIVATE_NOTES[name], rule)
+        for name, rule in rules(boreal_consecutive).items()
+    ]
 
 
 def print_comparison() -> None:
     print("\nBASELINE COMPARISON (score = groups covered, full results, fairness tie-break)")
-    methods = (("booking order picks first", BOOKING_ORDER), ("most persuasive picks first", PERSUASION_ORDER))
-    for label, consecutive in (("before the corruption", False), ("after the corruption", True)):
+    methods = (
+        ("booking order picks first", BOOKING_ORDER),
+        ("most persuasive picks first", PERSUASION_ORDER),
+    )
+    for label, consecutive in (
+        ("before the corruption", False),
+        ("after the corruption", True),
+    ):
         opts = options(consecutive)
         print(f"  {label}:")
         for name, order in methods:
@@ -32,48 +44,45 @@ def print_comparison() -> None:
         print(f"    {'lab objective (ours)':28} {best.score.key()}  {fmt_schedule(best)}")
 
 
-def main() -> None:
-    print(f"Free slots after the outage: {list(SLOTS)} (slot 1 used by Atlas, slot 4 offline)")
-    print(f"Shortfalls: {SHORTFALLS}\n")
-    print("OPTIONS DERIVED FROM RULES (no hand-typed lists):")
-    for name, rule in rules(False).items():
-        print(f"  {name}: window={rule.window} mode={rule.full_mode} used={list(rule.used)} offline={list(rule.offline)}")
-        print(f"    -> {derive_options(rule)}")
+def _print_public_round(
+    label: str, schedule: Schedule, coordinator: Coordinator
+) -> None:
+    print(f"\n{label}")
+    print("  schedule:", fmt_schedule(schedule))
+    print("  score:", schedule.score.key(), "(covered, full results, shortfall tie-break)")
+    print(f"  proposals tried: {len(coordinator.disclosure_log)}")
+    for line in coordinator.disclosure_log[:2] + coordinator.disclosure_log[-1:]:
+        print("   ", line)
 
+
+def main() -> None:
+    """Print only information that may leave the agents in the negotiation."""
+    print("PUBLIC NEGOTIATION TRANSCRIPT")
+    print(f"Public free slots: {list(SLOTS)}")
+    print(f"Public shortfalls: {SHORTFALLS}")
     agents = build_agents(boreal_consecutive=False)
     coordinator = Coordinator(agents)
     pre = coordinator.run()
-    benchmark_pre = solve(False)[0]
-    print("\nBEFORE the checkpoint corruption:")
-    print("  negotiated:", fmt_schedule(pre), " score=", pre.score.key())
-    print("  omniscient benchmark:", fmt_schedule(benchmark_pre), " score=", benchmark_pre.score.key(), " match:", benchmark_pre.score == pre.score)
-    print(f"  coordinator proposals tried: {len(coordinator.disclosure_log)}; agents sent only accept/reject")
-    print("  -> ATLAS and BOREAL both get FULL runs: slot 2 completes the run Atlas began in slot 1,")
-    print("     and Boreal splits its run across 3 and 5. Tie-break sum 3 beats every other pair.\n")
+    _print_public_round("ROUND 1", pre, coordinator)
 
-    print("TWIST: Boreal's checkpoint is corrupt -> its full run now needs CONSECUTIVE slots.")
-    boreal = agents[1]
-    boreal.update_rule(rules(True)["Boreal"], "PRIVATE: checkpoint corrupt (never disclosed)")
-    print("  Boreal updates its PRIVATE rule; nothing is published. The coordinator re-proposes.\n")
-
+    print("\nPUBLIC EVENT: Boreal withdrew a promise; reason withheld.")
+    agents[1].update_rule(
+        rules(True)["Boreal"], "PRIVATE: checkpoint corrupt (never disclosed)"
+    )
     coordinator = Coordinator(agents)
     post = coordinator.run()
-    benchmark_post = solve(True)[0]
-    print("AFTER the corruption - renegotiated:")
-    print("  negotiated:", fmt_schedule(post), " score=", post.score.key())
-    print("  omniscient benchmark:", fmt_schedule(benchmark_post), " score=", benchmark_post.score.key(), " match:", benchmark_post.score == post.score)
-    print(f"  coordinator proposals tried: {len(coordinator.disclosure_log)}")
-    print("  -> BOREAL and COBALT get FULL runs: Boreal now needs {2,3}, the slot Atlas wanted, so Atlas")
-    print("     keeps its limited result from slot 1. Tie-break sum 2 beats Atlas + Cobalt (1).\n")
+    _print_public_round("ROUND 2", post, coordinator)
 
-    print("DISCLOSURE LOG (summary of the final round):")
-    print(f"  proposals tried: {len(coordinator.disclosure_log)}")
-    print(f"  agent responses: {[(agent.name, agent.responses) for agent in agents]} (accept/reject only)")
-    for line in coordinator.disclosure_log[:3] + coordinator.disclosure_log[-1:]:
-        print("  ", line)
-    print("  NEVER disclosed: option lists, rule windows, Atlas' dataset reason,")
-    print("  Boreal's corrupt checkpoint, Cobalt's resume limit.")
-    print_comparison()
+    print("\nPUBLIC VERDICT")
+    print("  First unanimous proposal in lab priority order; no rejection reasons published.")
+    print("  Private rules, notes, and option lists are not included in this transcript.")
+
+
+def debug_main() -> None:
+    """Load the private report only when explicitly requested."""
+    from .debug_report import debug_main as run_debug_report
+
+    run_debug_report()
 
 
 if __name__ == "__main__":
