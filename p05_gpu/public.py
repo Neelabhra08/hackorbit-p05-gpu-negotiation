@@ -1,4 +1,6 @@
 """Public negotiation contract: typed proposals, verdicts, and feasibility."""
+from __future__ import annotations
+
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal, Protocol
 
