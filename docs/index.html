@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who gets the last GPU? — Team Neelabhra08 · HackOrbit 2027</title>
+<link rel="stylesheet" href="style.css">
+<script src="demo.js" defer></script>
+</head>
+<body>
+<header><div class="inner">
+  <div class="kicker">HACKORBIT 2027 · TEAM NEELABHRA08 · LIVE DEMO</div>
+  <h1>Who gets the last GPU?</h1>
+  <div class="track">Multi-Agent Systems / Negotiation and Fairness</div>
+</div></header>
+<main>
+  <section class="card">
+    <h2>The problem</h2>
+    <p>Three agents share one GPU across six slots with private constraints. Slot 4 goes offline, then Boreal&#x27;s checkpoint corrupts mid-negotiation. Renegotiate fairly without exposing private notes.</p>
+  </section>
+  <section class="card answer">
+    <h2><span class="badge">VERIFIED</span>Our answer</h2>
+    <p>Exhaustive optimizer under the lab&#x27;s lexicographic objective plus privacy-preserving negotiation. Pre-twist: Boreal gets the full run (shortfall tie-break 2 &gt; 1 &gt; 0). Post-twist: Boreal-full would starve Atlas, so coverage wins and the optimum flips to Atlas full {2,3}, Boreal {5}, Cobalt {6}. Negotiated result matches the omniscient benchmark; private notes never leave the agents.</p>
+  </section>
+  <section class="card" id="interactive">
+<h2>Interactive demo — runs in your browser</h2>
+<p>Same solver logic as the Python package, ported to JavaScript. Click to run:</p>
+<div class="btnrow">
+  <button id="btn-pre">Before the corruption</button>
+  <button id="btn-post">After checkpoint corruption</button>
+</div>
+<div id="demo-output"></div>
+</section>
+  <section class="card">
+    <h2>Full report — real output</h2>
+    <p class="muted">Captured by running <code>python -m p05_gpu</code> in this repository.</p>
+    <pre>Free slots after the outage: [2, 3, 5, 6] (slot 1 used by Atlas, slot 4 offline)
+Shortfalls: {&#x27;Atlas&#x27;: 1, &#x27;Boreal&#x27;: 2, &#x27;Cobalt&#x27;: 0}
+
+BEFORE the checkpoint corruption:
+  negotiated: Atlas: lim [2] | Boreal: full [3, 5] | Cobalt: lim [6]  score= (3, 1, 2)
+  omniscient benchmark: Atlas: lim [2] | Boreal: full [3, 5] | Cobalt: lim [6]  score= (3, 1, 2)  match: True
+  -&gt; Boreal gets the FULL run: tie-break sum 2 beats Atlas-full (1) and Cobalt-full (0).
+
+TWIST: Boreal&#x27;s checkpoint is corrupt -&gt; its full run now needs CONSECUTIVE slots.
+  Boreal withdraws its promise and publishes ONLY its new feasible sets:
+    [Option(slots=(2, 3), result=&#x27;full&#x27;), Option(slots=(2,), result=&#x27;lim&#x27;), Option(slots=(3,), result=&#x27;lim&#x27;), Option(slots=(5,), result=&#x27;lim&#x27;), Option(slots=(), result=&#x27;none&#x27;)]
+
+AFTER the corruption - renegotiated:
+  negotiated: Atlas: full [2, 3] | Boreal: lim [5] | Cobalt: lim [6]  score= (3, 1, 1)
+  omniscient benchmark: Atlas: full [2, 3] | Boreal: lim [5] | Cobalt: lim [6]  score= (3, 1, 1)  match: True
+  -&gt; Boreal-full would need {2,3}, starving Atlas (coverage 2 &lt; 3). Coverage is
+     lexicographically first, so the optimum flips to ATLAS full {2,3}.
+
+DISCLOSURE LOG (everything that left the agents in the final round):
+   Atlas shared: feasible sets [Option(slots=(2,), result=&#x27;lim&#x27;), Option(slots=(3,), result=&#x27;lim&#x27;), Option(slots=(2, 3), result=&#x27;full&#x27;), Option(slots=(), result=&#x27;none&#x27;)]
+   Boreal shared: feasible sets [Option(slots=(2, 3), result=&#x27;full&#x27;), Option(slots=(2,), result=&#x27;lim&#x27;), Option(slots=(3,), result=&#x27;lim&#x27;), Option(slots=(5,), result=&#x27;lim&#x27;), Option(slots=(), result=&#x27;none&#x27;)]
+   Cobalt shared: feasible sets [Option(slots=(5,), result=&#x27;lim&#x27;), Option(slots=(6,), result=&#x27;lim&#x27;), Option(slots=(5, 6), result=&#x27;full&#x27;), Option(slots=(), result=&#x27;none&#x27;)]
+   Atlas -&gt; accept
+   Boreal -&gt; accept
+   Cobalt -&gt; accept
+  NEVER disclosed: Atlas&#x27; dataset reason, Boreal&#x27;s corrupt checkpoint, Cobalt&#x27;s resume limit.</pre>
+  </section>
+  <section class="card">
+    <h2>Test suite — real output</h2>
+    <p class="muted">Captured by running <code>python -m pytest tests/ -q</code>. Every test pins an exact expected answer from the problem statement.</p>
+    <pre>    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+5 passed, 1 warning in 0.01s</pre>
+  </section>
+  <section class="card">
+    <h2>Judging criteria → where we address them</h2>
+    <p>Coverage, full results and fairness before/after the change; double bookings; unnecessary disclosure; a clear reason for the final compromise.</p>
+    <p><b>Highlight:</b> The twist: Boreal withdraws its promise and publishes only its new feasible sets — the corrupt-checkpoint reason stays private — and the deterministic mechanism re-solves without rhetoric buying slots.</p>
+  </section>
+  <section class="card">
+    <h2>Reproduce everything</h2>
+    <pre>git clone https://github.com/Neelabhra08/hackorbit-p05-gpu-negotiation
+cd hackorbit-p05-gpu-negotiation
+pip install -r requirements.txt
+python -m p05_gpu
+python -m pytest tests/ -q</pre>
+  </section>
+</main>
+<footer>
+  Team Neelabhra08 · HackOrbit 2027 ·
+  <a href="https://github.com/Neelabhra08/hackorbit-p05-gpu-negotiation">Source code on GitHub</a> ·
+  Logic is stdlib-only Python; tests pin the exact expected answers.
+</footer>
+</body>
+</html>

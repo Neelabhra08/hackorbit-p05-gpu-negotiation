@@ -41,7 +41,7 @@ DEMO_SCRIPT.md    # demo video script (2-3 min)
 
 ## Links
 
-- **Live demo:** _(add after deploying app.py — see SUBMISSION.md)_
+- **Live demo:** https://neelabhra08.github.io/hackorbit-p05-gpu-negotiation/
 - **Demo video:** _(add YouTube link after recording — see DEMO_SCRIPT.md)_
 
 ## Design notes
